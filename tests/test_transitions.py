@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import pytest
 from aiogram import Dispatcher
 from aiogram.filters import CommandStart
@@ -160,3 +162,29 @@ async def test_subdialog(dp, message_manager, client):
     last_message = message_manager.one_message()
     assert last_message.text == "First"
     assert last_message.reply_markup
+
+
+@pytest.mark.asyncio
+async def test_subdialog_same_second(dp, message_manager, client):
+    # all intents are created within one second
+    with patch("time.time", return_value=1_700_000_000.5):
+        for _ in range(100):
+            message_manager.reset_history()
+            await client.send("/start")
+            first_message = message_manager.one_message()
+
+            message_manager.reset_history()
+            callback_id = await client.click(
+                first_message, InlineButtonTextLocator("Start"),
+            )
+            message_manager.assert_answered(callback_id)
+            second_message = message_manager.one_message()
+            assert second_message.text == "Subdialog"
+
+            message_manager.reset_history()
+            callback_id = await client.click(
+                second_message, InlineButtonTextLocator("Cancel"),
+            )
+            message_manager.assert_answered(callback_id)
+            last_message = message_manager.one_message()
+            assert last_message.text == "First"
