@@ -63,14 +63,16 @@ class Stack:
     def id(self):
         return self._id
 
-    def push(self, state: State, data: Data) -> Context:
+    def push(
+            self, state: State, data: Data, intent_id: str | None = None,
+    ) -> Context:
         if len(self.intents) >= _STACK_LIMIT:
             raise DialogStackOverflow(
                 f"Cannot open more dialogs in current stack. "
                 f"Max count is {_STACK_LIMIT}",
             )
         context = Context(
-            _intent_id=new_id(),
+            _intent_id=intent_id or new_id(),
             _stack_id=self.id,
             state=state,
             start_data=data,
