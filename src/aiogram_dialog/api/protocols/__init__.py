@@ -10,6 +10,7 @@ __all__ = [
     "MessageManagerProtocol",
     "MessageNotModified",
     "StackAccessValidator",
+    "StackIdGenerator",
     "UnsetId",
 ]
 
@@ -24,3 +25,4 @@ from .media import MediaIdStorageProtocol
 from .message_manager import MessageManagerProtocol, MessageNotModified
 from .registry import DialogRegistryProtocol
 from .stack_access import StackAccessValidator
+from .stack_id import StackIdGenerator

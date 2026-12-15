@@ -1,3 +1,4 @@
+import itertools
 import random
 import string
 import time
@@ -14,10 +15,18 @@ DEFAULT_STACK_ID = ""
 GROUP_STACK_ID = "<->"
 _STACK_LIMIT = 100
 _ID_SYMS = string.digits + string.ascii_letters
+_TIME_PART = 100_000_000
+# Number of distinct ids per second.
+# Chosen so that an id still fits into 7 symbols
+_SEQ_PART = len(_ID_SYMS) ** 7 // _TIME_PART
+# Sequence makes ids unique within a process even if they are created
+# during the same second, random start reduces collisions between processes
+_id_seq = itertools.count(random.randrange(_SEQ_PART))
 
 
 def new_int_id() -> int:
-    return int(time.time()) % 100000000 + random.randint(0, 99) * 100000000
+    seq = next(_id_seq) % _SEQ_PART
+    return int(time.time()) % _TIME_PART + seq * _TIME_PART
 
 
 def id_to_str(int_id: int) -> str:
@@ -54,14 +63,16 @@ class Stack:
     def id(self):
         return self._id
 
-    def push(self, state: State, data: Data) -> Context:
+    def push(
+            self, state: State, data: Data, intent_id: str | None = None,
+    ) -> Context:
         if len(self.intents) >= _STACK_LIMIT:
             raise DialogStackOverflow(
                 f"Cannot open more dialogs in current stack. "
                 f"Max count is {_STACK_LIMIT}",
             )
         context = Context(
-            _intent_id=new_id(),
+            _intent_id=intent_id or new_id(),
             _stack_id=self.id,
             state=state,
             start_data=data,

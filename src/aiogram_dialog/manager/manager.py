@@ -56,8 +56,10 @@ from aiogram_dialog.api.protocols import (
     MediaIdStorageProtocol,
     MessageManagerProtocol,
     MessageNotModified,
+    StackIdGenerator,
     UnsetId,
 )
+from aiogram_dialog.context.stack_id_generator import DefaultStackIdGenerator
 from aiogram_dialog.context.storage import StorageProxy
 from aiogram_dialog.utils import get_media_id
 from .bg_manager import (
@@ -79,8 +81,12 @@ class ManagerImpl(DialogManager):
             router: Router,
             data: dict,
             getter: DataGetter | None,
+            stack_id_generator: StackIdGenerator | None = None,
     ):
         self.disabled = False
+        if stack_id_generator is None:
+            stack_id_generator = DefaultStackIdGenerator()
+        self.stack_id_generator = stack_id_generator
         self.message_manager = message_manager
         self.media_id_storage = media_id_storage
         self._event = event
@@ -273,7 +279,7 @@ class ManagerImpl(DialogManager):
             self, state: State, data: Data,
             access_settings: AccessSettings | None,
     ) -> None:
-        stack = Stack()
+        stack = Stack(_id=await self.stack_id_generator.new_stack_id())
         await self.bg(stack_id=stack.id).start(
             state, data,
             mode=StartMode.NORMAL,
@@ -304,7 +310,10 @@ class ManagerImpl(DialogManager):
         if access_settings is None:
             access_settings = stack.access_settings
 
-        context = stack.push(state, data)
+        context = stack.push(
+            state, data,
+            intent_id=await self.stack_id_generator.new_intent_id(),
+        )
         context.access_settings = deepcopy(access_settings)
         self._data[CONTEXT_KEY] = context
         await self.dialog().process_start(self, data, state)

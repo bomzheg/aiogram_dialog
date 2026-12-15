@@ -16,6 +16,7 @@ from aiogram_dialog.api.protocols import (
     MediaIdStorageProtocol,
     MessageManagerProtocol,
     StackAccessValidator,
+    StackIdGenerator,
 )
 from aiogram_dialog.context.intent_middleware import (
     IntentErrorMiddleware,
@@ -175,6 +176,7 @@ def _prepare_dialog_manager_factory(
         message_manager: MessageManagerProtocol | None,
         media_id_storage: MediaIdStorageProtocol | None,
         getter: DataGetter | None,
+        stack_id_generator: StackIdGenerator | None,
 ) -> DialogManagerFactory:
     if dialog_manager_factory is not None:
         return dialog_manager_factory
@@ -186,6 +188,7 @@ def _prepare_dialog_manager_factory(
         message_manager=message_manager,
         media_id_storage=media_id_storage,
         getter=getter,
+        stack_id_generator=stack_id_generator,
     )
 
 
@@ -227,6 +230,7 @@ def setup_dialogs(
         stack_access_validator: StackAccessValidator | None = None,
         events_isolation: BaseEventIsolation | None = None,
         getter: DataGetter | None = None,
+        stack_id_generator: StackIdGenerator | None = None,
 ) -> BgManagerFactory:
     _setup_event_observer(router)
     _register_event_handler(router, handle_update)
@@ -237,6 +241,7 @@ def setup_dialogs(
         message_manager=message_manager,
         media_id_storage=media_id_storage,
         getter=getter,
+        stack_id_generator=stack_id_generator,
     )
     stack_access_validator = _prepare_stack_access_validator(
         stack_access_validator,
